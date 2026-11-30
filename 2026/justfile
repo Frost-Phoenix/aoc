@@ -1,0 +1,8 @@
+default:
+    @just --list
+
+test day:
+    odin run {{day}} -define:INPUT=test.txt
+
+run day:
+    odin run {{day}} -o:speed -define:INPUT=input.txt
