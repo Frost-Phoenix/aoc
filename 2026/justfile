@@ -6,3 +6,9 @@ test day:
 
 run day:
     odin run {{day}} -o:speed -define:INPUT=input.txt
+
+build day:
+    odin build {{day}} -o:speed -define:INPUT=input.txt
+
+build-debug day:
+    odin build {{day}} -debug -define:INPUT=input.txt
