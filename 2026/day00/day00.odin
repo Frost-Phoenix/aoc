@@ -17,7 +17,7 @@ main :: proc() {
     context.allocator = context.temp_allocator
 
     data := #load(INPUT)
-    file := string(data)
+    file := strings.trim_right_space(string(data))
     lines := strings.split_lines(file)
 
     fmt.println(lines)
