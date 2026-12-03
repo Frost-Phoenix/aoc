@@ -1,14 +1,14 @@
 default:
     @just --list
 
-test day:
-    odin run {{day}} -define:INPUT=test.txt
+test day input="test.txt":
+    odin run {{day}} -define:INPUT={{input}}
 
-run day:
-    odin run {{day}} -o:speed -define:INPUT=input.txt
+run day input="input.txt":
+    odin run {{day}} -o:speed -define:INPUT={{input}}
 
-build day:
-    odin build {{day}} -o:speed -define:INPUT=input.txt
+build day input="input.txt":
+    odin build {{day}} -o:speed -define:INPUT={{input}}
 
-build-debug day:
-    odin build {{day}} -debug -define:INPUT=input.txt
+build-debug day input="input.txt":
+    odin build {{day}} -debug -define:INPUT={{input}}
