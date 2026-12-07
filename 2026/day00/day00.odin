@@ -6,11 +6,13 @@ import "core:strings"
 INPUT :: #config(INPUT, "input.txt")
 
 part1 :: proc(lines: []string) -> int {
-	return 0
+	res := 0
+	return res
 }
 
 part2 :: proc(lines: []string) -> int {
-	return 0
+	res := 0
+	return res
 }
 
 main :: proc() {
