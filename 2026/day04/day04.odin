@@ -9,9 +9,10 @@ get_smallest_cycle :: proc(line: string) -> int {
 	if len(line) == 0 { return 0 }
 
 	n := len(line)
+	cycle := make([]u8, n)
 
 	next_cycle: for cycle_len in 1 ..< n {
-		cycle := transmute([]u8)strings.clone(line[:cycle_len])
+		copy(cycle[:cycle_len], line[:cycle_len])
 
 		for start_idx := cycle_len; start_idx < n; start_idx += cycle_len {
 			k := min(cycle_len, n - start_idx)
