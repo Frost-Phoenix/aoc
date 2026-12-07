@@ -89,7 +89,7 @@ main :: proc() {
 	// fmt.println(lines)
 
 	for line in lines {
-		fmt.printfln("input: \"%s\"", line)
+		// fmt.printfln("input: \"%s\"", line)
 		fmt.printfln("Part 1: %v", part1(line))
 		fmt.printfln("Part 2: %v", part2(line))
 	}

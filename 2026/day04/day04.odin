@@ -59,7 +59,7 @@ main :: proc() {
 	file := strings.trim_right_space(string(data))
 	lines := strings.split_lines(file)
 
-	fmt.println(lines)
+	// fmt.println(lines)
 
 	fmt.printfln("Part 1: %v", part1(lines))
 	fmt.printfln("Part 2: %v", part2(lines))

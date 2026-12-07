@@ -126,7 +126,7 @@ main :: proc() {
 	file := strings.trim_right_space(string(data))
 	lines := strings.split_lines(file)
 
-	fmt.println(lines)
+	// fmt.println(lines)
 
 	grid := Grid {
 		lines  = lines,
