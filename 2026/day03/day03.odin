@@ -29,8 +29,8 @@ get_trees_index :: proc(line: string) -> [dynamic]int {
 	return res
 }
 
-is_in_bounds :: proc(pos: Pos, with, height: int) -> bool {
-	return pos.row >= 0 && pos.col >= 0 && pos.row < height && pos.col < with
+is_in_bounds :: proc(grid: Grid, pos: Pos) -> bool {
+	return pos.row >= 0 && pos.col >= 0 && pos.row < grid.height && pos.col < grid.width
 }
 
 is_square :: proc(grid: Grid, row, col, next: int) -> bool {
@@ -38,13 +38,9 @@ is_square :: proc(grid: Grid, row, col, next: int) -> bool {
 	offset := next - col
 
 	check_pos := Pos{row + offset, col}
-	res &=
-		is_in_bounds(check_pos, grid.width, grid.height) &&
-		grid.lines[check_pos.row][check_pos.col] == TREE
+	res &= is_in_bounds(grid, check_pos) && grid.lines[check_pos.row][check_pos.col] == TREE
 	check_pos = Pos{row + offset, col + offset}
-	res &=
-		is_in_bounds(check_pos, grid.width, grid.height) &&
-		grid.lines[check_pos.row][check_pos.col] == TREE
+	res &= is_in_bounds(grid, check_pos) && grid.lines[check_pos.row][check_pos.col] == TREE
 
 	return res
 }
@@ -71,7 +67,56 @@ part1 :: proc(grid: Grid) -> int {
 }
 
 part2 :: proc(grid: Grid) -> int {
-	return 0
+	trees := make([dynamic][dynamic]Pos, grid.height)
+	for line, row in grid.lines {
+		trees[row] = make([dynamic]Pos)
+		for e, col in line {
+			if e == TREE {
+				append(&trees[row], Pos{row, col})
+			}
+		}
+	}
+
+	// fmt.println(trees)
+
+	is_valid_square :: proc(grid: Grid, p1: Pos, p2: Pos) -> bool {
+		res := true
+
+		dx := p2.col - p1.col
+		dy := p2.row - p1.row
+
+		check_pos := Pos{p1.row + dx, p1.col - dy}
+		res &= is_in_bounds(grid, check_pos) && grid.lines[check_pos.row][check_pos.col] == TREE
+		check_pos = Pos{p2.row + dx, p2.col - dy}
+		res &= is_in_bounds(grid, check_pos) && grid.lines[check_pos.row][check_pos.col] == TREE
+
+		return res
+	}
+
+	res := 0
+
+	// for each tree
+	for line in trees {
+		for tree in line {
+			if tree.row + 1 == grid.height || tree.col + 1 == grid.width { continue }
+			// fmt.println("checking: ", tree)
+
+			// for each other tree in the bottom right corner
+			for check_line in trees[tree.row:] {
+				if slice.is_empty(check_line[:]) { continue }
+
+				for check_tree in check_line {
+					if check_tree.col <= tree.col { continue }
+					// fmt.println(check_tree, tree.col)
+					if is_valid_square(grid, tree, check_tree) {
+						res += 1
+					}
+				}
+			}
+		}
+	}
+
+	return res
 }
 
 main :: proc() {
