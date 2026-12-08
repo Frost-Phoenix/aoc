@@ -120,7 +120,7 @@ part1 :: proc(buttons: []Button) -> int {
 
 	seen := make(map[int]bool)
 	aux(buttons, &seen, 0, 0)
-	fmt.printfln("%#v", seen)
+	// fmt.printfln("%#v", seen)
 
 	res := 0
 
@@ -132,7 +132,29 @@ part1 :: proc(buttons: []Button) -> int {
 }
 
 part2 :: proc(buttons: []Button) -> int {
+
+	aux :: proc(buttons: []Button, seen: ^map[int]bool, curr_nb, n: int) {
+		for button in buttons {
+			nb := apply_button(button, curr_nb)
+			if nb > 9999 || nb in seen {
+				continue
+			}
+
+			seen[nb] = true
+			aux(buttons, seen, nb, n + 1)
+		}
+	}
+
+	seen := make(map[int]bool)
+	aux(buttons, &seen, 0, 0)
+	// fmt.printfln("%#v", seen)
+
 	res := 0
+
+	for k in seen {
+		res += k
+	}
+
 	return res
 }
 
@@ -144,7 +166,7 @@ main :: proc() {
 	input := strings.split(line, " ")
 
 	buttons := parse_buttons(input)
-	fmt.printfln("%#v", buttons)
+	// fmt.printfln("%#v", buttons)
 
 	fmt.printfln("Part 1: %v", part1(buttons))
 	fmt.printfln("Part 2: %v", part2(buttons))
