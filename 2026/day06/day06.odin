@@ -1,6 +1,5 @@
 package day06
 
-import "core:container/queue"
 import "core:fmt"
 import "core:math"
 import "core:slice"
@@ -48,49 +47,6 @@ build_graph :: proc(lines: []string) -> Graph {
 	return graph
 }
 
-get_min_dist_to_edge :: proc(graph: Graph, node: int) -> int {
-	Val :: struct {
-		node, dist: int,
-	}
-	q: queue.Queue(Val)
-	queue.init(&q)
-
-	visited := make(map[int]bool)
-
-	queue.push_back(&q, {node, 0})
-
-	for queue.len(q) > 0 {
-		curr := queue.pop_front(&q)
-		if len(graph[curr.node]) != 4 { return curr.dist + 1 }
-
-		visited[curr.node] = true
-		for edge in graph[curr.node] {
-			if visited[edge] { continue }
-			queue.push_back(&q, {edge, curr.dist + 1})
-		}
-	}
-
-	return 0
-}
-
-part1 :: proc(lines: []string) -> int {
-	graph := build_graph(lines)
-	// fmt.printfln("%#v", graph)
-
-	max_distance, max_node: int
-	for node, edges in graph {
-		if len(edges) != 4 { continue }
-
-		dist_to_edge := get_min_dist_to_edge(graph, node)
-		if dist_to_edge > max_distance {
-			max_node = node
-			max_distance = dist_to_edge
-		}
-	}
-
-	return max_node
-}
-
 print_grid :: proc(grid: [][]int) {
 	fmt.printfln("---------")
 	for row in grid {
@@ -132,17 +88,23 @@ get_node :: proc(grid: [][]int, graph: Graph, pos: Pos) -> int {
 	panic("should not be reachable")
 }
 
-fill_diagonal :: proc(grid: [][]int, graph: Graph, start_pos: Pos) {  }
+fill_diagonal :: proc(grid: [][]int, graph: Graph, start_pos: Pos) {
+	curr := Pos{start_pos.row + 1, start_pos.col - 1}
 
-part2 :: proc(lines: []string) -> int {
+	for curr.row < len(grid) && curr.col >= 0 {
+		grid[curr.row][curr.col] = get_node(grid, graph, curr)
+		curr = {curr.row + 1, curr.col - 1}
+	}
+
+	grid[start_pos.row][start_pos.col] = get_node(grid, graph, start_pos)
+}
+
+build_grid :: proc(lines: []string) -> [][]int {
 	graph := build_graph(lines)
 
 	// get grid dimmentions
 	nb_nodes := len(graph)
 	grid_size := int(math.sqrt(f64(nb_nodes)))
-
-	fmt.println("number of nodes: ", nb_nodes)
-	fmt.println("grid size: ", grid_size)
 
 	// make the grid
 	grid := make([][]int, grid_size)
@@ -154,28 +116,65 @@ part2 :: proc(lines: []string) -> int {
 	for node, edges in graph {
 		if len(edges) != 2 { continue }
 
-		fmt.printfln("corner: %v, edges: %v", node, edges)
-
 		grid[0][0] = node
 		grid[0][1] = edges[0]
 		grid[1][0] = edges[1]
-
-		print_grid(grid)
 
 		break
 	}
 
 	// fill the grid one diagonal at a time
-	grid[1][1] = get_node(grid, graph, {1, 1})
-	grid[0][2] = get_node(grid, graph, {0, 2})
-	grid[2][0] = get_node(grid, graph, {2, 0})
-	grid[1][2] = get_node(grid, graph, {1, 2})
-	grid[2][1] = get_node(grid, graph, {2, 1})
-	grid[2][2] = get_node(grid, graph, {2, 2})
-	print_grid(grid)
+	for i in 2 ..< grid_size {
+		fill_diagonal(grid, graph, {0, i})
+	}
+	for i in 1 ..< grid_size {
+		fill_diagonal(grid, graph, {i, grid_size - 1})
+	}
 
-	res := 0
-	return res
+	return grid
+}
+
+part1 :: proc(grid: [][]int) -> int {
+	size := len(grid)
+	index := size / 2
+
+	return grid[index][index]
+}
+
+part2 :: proc(grid: [][]int) -> [2]int {
+	pos1, pos2, pos2026: [2]int
+	for line, row in grid {
+		for id, col in line {
+			switch id {
+				case 1: pos1 = {row, col}
+				case 2: pos2 = {row, col}
+				// case 7: pos2026 = {row, col}
+				case 2026: pos2026 = {row, col}
+				case: continue
+			}
+
+			if pos1 != 0 && pos2 != 0 && pos2026 != 0 { break }
+		}
+	}
+
+	// coords1 := [2]int{11, 20}
+	// coords2 := [2]int{10, 22}
+	coords1 := [2]int{47, 30}
+	coords2 := [2]int{29, 59}
+
+	offset_pos := pos2 - pos1
+	offset_coords := coords2 - coords1
+	offset_target := pos2026 - pos1
+
+	if abs(offset_pos.x) != abs(offset_coords.x) {
+		offset_pos = offset_pos.yx
+		offset_target = offset_target.yx
+	}
+
+	if offset_pos.x * offset_coords.x < 0 { offset_target.x *= -1 }
+	if offset_pos.y * offset_coords.y < 0 { offset_target.y *= -1 }
+
+	return coords1 + offset_target
 }
 
 main :: proc() {
@@ -185,10 +184,13 @@ main :: proc() {
 	file := strings.trim_right_space(string(data))
 	lines := strings.split_lines(file)
 
-	fmt.println(lines)
+	// fmt.println(lines)
 
-	// fmt.printfln("Part 1: %v", part1(lines))
-	fmt.printfln("Part 2: %v", part2(lines))
+	grid := build_grid(lines)
+	// print_grid(grid)
+
+	fmt.printfln("Part 1: %v", part1(grid))
+	fmt.printfln("Part 2: %v", part2(grid))
 
 	free_all(context.temp_allocator)
 }
