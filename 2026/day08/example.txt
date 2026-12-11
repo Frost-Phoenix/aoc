@@ -1,0 +1,56 @@
+abcde
+^    v
+abcdea
+
+abcdea
+ ^^   vv
+abcdeacb
+
+abcdeacb
+  ^^^   vvv
+abcdeacbedc
+
+abcdeacbedc
+   ^^^^    vvvv
+abcdeacbedccaed
+
+abcdeacbedccaed
+    ^^^^^      vvvvv
+abcdeacbedccaedebcae
+
+abcdeacbedccaedebcae
+     ^^^^^^         vvvvvv
+abcdeacbedccaedebcaecdebca
+
+abcdeacbedccaedebcaecdebca
+      ^^^^^^^             vvvvvvv
+abcdeacbedccaedebcaecdebcaaccdebc
+
+abcdeacbedccaedebcaecdebcaaccdebc
+       ^^^^^^^^                  vvvvvvvv
+abcdeacbedccaedebcaecdebcaaccdebcdeaccdeb
+
+abcdeacbedccaedebcaecdebcaaccdebcdeaccdeb
+        ^^^^^^^^^                        vvvvvvvvv
+abcdeacbedccaedebcaecdebcaaccdebcdeaccdebbedeaccde
+
+abcdeacbedccaedebcaecdebcaaccdebcdeaccdebbedeaccde
+         ^^^^^^^^^^                               vvvvvvvvvv
+abcdeacbedccaedebcaecdebcaaccdebcdeaccdebbedeaccdeacbedeaccd
+
+abcdeacbedccaedebcaecdebcaaccdebcdeaccdebbedeaccdeacbedeaccd
+          ^^^^^^^^^^^                                       vvvvvvvvvvv
+abcdeacbedccaedebcaecdebcaaccdebcdeaccdebbedeaccdeacbedeaccdceacbedeacc
+
+Password starting at 60th letter, 8 letters long:
+abcdeacbedccaedebcaecdebcaaccdebcdeaccdebbedeaccdeacbedeaccdceacbedeacc
+                                                           ^^^^^^^^
+
+
+abcde a cb edc caed ebcae cdebca accdebc deaccdeb bedeaccde acbedeaccd ceacbedeacc
+                                                                    ^^ ^^^^^^
+
+abcde a cb edc caed ebcae cdebca accdebc deaccdeb bedeaccde acbedeaccd ceacbedeacc
+            vv vvvv vvvv                                    ^^^^^^^^^^
+abcde a cb edc caed ebcae cdebca accdebc deaccdeb bedeaccde acbedeaccd ceacbedeacc
+

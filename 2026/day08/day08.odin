@@ -13,13 +13,11 @@ Params :: struct {
 }
 
 parse_input :: proc(lines: []string) -> Params {
-	params: Params
+	seed := strings.split(lines[0], ": ")[1]
+	start, _ := strconv.parse_int(strings.split(lines[1], ": ")[1])
+	length, _ := strconv.parse_int(strings.split(lines[2], ": ")[1])
 
-	params.seed = strings.split(lines[0], ": ")[1]
-	params.start = strconv.parse_int(strings.split(lines[1], ": ")[1]) or_else 0
-	params.length = strconv.parse_int(strings.split(lines[2], ": ")[1]) or_else 0
-
-	return params
+	return Params{seed = seed, start = start, length = length}
 }
 
 part1 :: proc(params: Params) -> string {
@@ -41,9 +39,40 @@ part1 :: proc(params: Params) -> string {
 	return s[params.start - 1:params.start + params.length - 1]
 }
 
-part2 :: proc(params: Params) -> int {
-	res := 0
-	return res
+get_pos_source :: #force_inline proc(params: Params, pos: int) -> int {
+	if pos < len(params.seed) {
+		return 0
+	}
+
+	idx := len(params.seed)
+	i := 0
+
+	for idx <= pos {
+		idx += i + 1
+		i += 1
+	}
+
+	return i
+}
+
+get_pass :: proc(params: Params, start, length: int) -> string {
+	return ""
+}
+
+part2 :: proc(params: Params) -> string {
+	// 100_000_000_000_000
+
+	// fmt.println(get_pos_source(params, 100_000_000_000_000))
+	// fmt.println(get_pos_source(params, 14142136))
+	// fmt.println(get_pos_source(params, 5318))
+	// fmt.println(get_pos_source(params, 103))
+	// fmt.println(get_pos_source(params, 14))
+
+	// for i in 0 ..= 20 {
+	// 	fmt.printfln("%2d - %d", i, get_pos_source(params, i))
+	// }
+
+	return get_pass(params, params.start, params.length)
 }
 
 main :: proc() {
@@ -58,8 +87,8 @@ main :: proc() {
 	params := parse_input(lines)
 	// fmt.println(params)
 
-	fmt.printfln("Part 1: %v", part1(params))
-	fmt.printfln("Part 2: %v", part2(params))
+	fmt.printfln("Part 1: \"%v\"", part1(params))
+	fmt.printfln("Part 2: \"%v\"", part2(params))
 
 	free_all(context.temp_allocator)
 }
