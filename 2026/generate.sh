@@ -17,7 +17,7 @@ generate_day() {
     touch "$dir/input.txt"
 }
 
-days=${1:-$(seq 1 25)}
+days=${1:-$(seq 1 12)}
 
 for day in $days; do
     name="day$(printf "%02d" "$day")"
