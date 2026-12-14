@@ -39,25 +39,50 @@ part1 :: proc(params: Params) -> string {
 	return s[params.start - 1:params.start + params.length - 1]
 }
 
-get_pos_source :: #force_inline proc(params: Params, pos: int) -> int {
+get_pos_chunk :: proc(params: Params, pos: int) -> (chunk: int, chunk_start: int) {
 	if pos < len(params.seed) {
-		return 0
+		return 0, 0
 	}
 
 	idx := len(params.seed)
-	i := 0
+	i := 1
 
-	for idx <= pos {
-		idx += i + 1
+	for idx < pos {
 		i += 1
+		idx += i
 	}
 
-	return i
+	return i, idx - (i - 1)
+}
+
+get_pos_source :: proc(params: Params, pos, chunk, chunck_start: int) -> int {
+	offset_in_chunk := pos - chunck_start
+	chunk_origin := (chunk - 1)
+	chunk_length := chunk
+
+	return chunk_origin + (chunk_length - 1) - offset_in_chunk
 }
 
 get_pass :: proc(params: Params, start, length: int) -> string {
-	return ""
+	builder := strings.builder_make(length)
+
+	for i in 0 ..< length {
+		pos := (start - 1) + i
+
+		for {
+			chunk, chunk_start := get_pos_chunk(params, pos)
+			if chunk == 0 {
+				strings.write_byte(&builder, params.seed[pos])
+				break
+			}
+
+			pos = get_pos_source(params, pos, chunk, chunk_start)
+		}
+	}
+
+	return strings.to_string(builder)
 }
+
 
 part2 :: proc(params: Params) -> string {
 	// 100_000_000_000_000
@@ -68,11 +93,15 @@ part2 :: proc(params: Params) -> string {
 	// fmt.println(get_pos_source(params, 103))
 	// fmt.println(get_pos_source(params, 14))
 
-	// for i in 0 ..= 20 {
-	// 	fmt.printfln("%2d - %d", i, get_pos_source(params, i))
+	// for i in 0 ..= 70 {
+	// 	fmt.printfln("%2d - %2d - %d", i, get_pos_chunk(params, i))
 	// }
 
-	return get_pass(params, params.start, params.length)
+	// fmt.println(get_pos_source(params, 16, 5, 15))
+	// fmt.println(get_pos_source(params, 7, 2, 6))
+	// fmt.println(get_pos_chunk(params, 1))
+
+	return get_pass(params, params.start + 100_000_000_000_000, params.length)
 }
 
 main :: proc() {
