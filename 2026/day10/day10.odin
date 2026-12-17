@@ -12,7 +12,7 @@ Region :: struct {
 	grid:   []string,
 	width:  int,
 	height: int,
-	rebots: []Pos,
+	robots: []Pos,
 }
 
 Entry :: struct {
@@ -36,44 +36,45 @@ make_grid :: proc(region: string) -> Region {
 		}
 	}
 
-	return Region{grid = lines, width = width, height = height, rebots = robots[:]}
+	return Region{grid = lines, width = width, height = height, robots = robots[:]}
 }
 
 is_in_bound :: proc(region: Region, pos: Pos) -> bool {
-	row, col := **pos
-	return row >= 0 && col >= 0 && row < len(region.grid) && col < len(region.grid[0])
+	row, col := pos[0], pos[1]
+	return row >= 0 && col >= 0 && row < region.height && col < region.width
 }
 
 get_cell :: proc(region: Region, pos: Pos) -> u8 {
 	return region.grid[pos[0]][pos[1]]
 }
 
-find_shelter :: proc(region: Region, robot: Pos) -> (instructions: int) {
+find_shelter_bfs :: proc(region: Region, robot: Pos) -> (instructions: int) {
 	q: queue.Queue(Entry)
 	queue.init(&q)
 
 	visited := make(map[Pos]bool)
 
-	queue.push_front(&q, {robot, 0})
+	queue.push(&q, {robot, 0})
 	visited[robot] = true
 
 	for queue.len(q) != 0 {
 		entry := queue.pop_front(&q)
 		pos := entry.pos
 		dist := entry.dist
-		cell := get_cell(region, pos)
 
-		if cell == 'S' {
+		if get_cell(region, pos) == 'S' {
 			return dist
 		}
 
 		for dir in DIRS {
 			new_pos := pos + dir
 
-			if !is_in_bound(region, new_pos) || visited[new_pos] || cell == '#' { continue }
+			if !is_in_bound(region, new_pos) ||
+			   new_pos in visited ||
+			   get_cell(region, new_pos) == '#' { continue }
 
 			visited[new_pos] = true
-			queue.push_front(&q, {new_pos, dist + 1})
+			queue.push(&q, {new_pos, dist + 1})
 		}
 	}
 
@@ -81,8 +82,8 @@ find_shelter :: proc(region: Region, robot: Pos) -> (instructions: int) {
 }
 
 solve_region :: proc(region: Region) -> (instructions: int) {
-	for robot in region.rebots {
-		instructions += find_shelter(region, robot)
+	for robot in region.robots {
+		instructions += find_shelter_bfs(region, robot)
 	}
 
 	return
